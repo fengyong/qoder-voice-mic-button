@@ -1,8 +1,8 @@
 {
   "name": "voice-mic-button",
   "displayName": "Voice Mic Button",
-  "description": "A large floating microphone button in the sidebar for easy voice input",
-  "version": "0.6.2",
+  "description": "A large microphone button in the sidebar for voice input to Qoder AI chat",
+  "version": "1.0.0",
   "publisher": "ola",
   "engines": {
     "vscode": "^1.85.0"
@@ -54,7 +54,34 @@
         "mac": "cmd+m",
         "when": "voiceMicButton.isRecording"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Voice Mic Button",
+      "properties": {
+        "voiceMicButton.chatMode": {
+          "type": "string",
+          "default": "agent",
+          "enum": ["agent", "chat", "plan", "experts"],
+          "enumDescriptions": [
+            "Agent mode - AI can use tools and write code",
+            "Chat mode - conversational AI",
+            "Plan mode - AI creates implementation plans",
+            "Experts mode - domain expert AI"
+          ],
+          "description": "The chat mode to use when sending voice input to Qoder AI"
+        },
+        "voiceMicButton.autoSend": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically send the voice text (false = only fill the input box)"
+        },
+        "voiceMicButton.newChat": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start a new chat for each voice input"
+        }
+      }
+    }
   },
   "scripts": {
     "compile": "tsc -p ./",
