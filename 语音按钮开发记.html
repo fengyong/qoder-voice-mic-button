@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一个"嫌按钮太小"引发的 VSCode 插件开发记</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-card: #161b22;
+      --bg-code: #1c2129;
+      --text: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent: #58a6ff;
+      --accent-dim: rgba(88, 166, 255, 0.15);
+      --border: #30363d;
+      --green: #3fb950;
+      --red: #f85149;
+      --orange: #d29922;
+      --purple: #bc8cff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .hero {
+      position: relative;
+      padding: 80px 24px 60px;
+      text-align: center;
+      background: linear-gradient(180deg, #0d1117 0%, #161b22 100%);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(88, 166, 255, 0.08) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .hero-icon {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #58a6ff, #bc8cff);
+      margin-bottom: 32px;
+      animation: pulse-hero 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-hero {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(88, 166, 255, 0.3); }
+      50% { box-shadow: 0 0 0 24px rgba(88, 166, 255, 0); }
+    }
+
+    .hero-icon svg {
+      width: 48px;
+      height: 48px;
+      fill: #fff;
+    }
+
+    .hero h1 {
+      position: relative;
+      font-size: 2.4em;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #e6edf3 0%, #8b949e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero blockquote {
+      position: relative;
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 1.05em;
+      color: var(--text-secondary);
+      font-style: italic;
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .section {
+      margin-top: 56px;
+    }
+
+    h2 {
+      font-size: 1.6em;
+      font-weight: 700;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 1.2em;
+      font-weight: 600;
+      margin-top: 32px;
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: var(--text-secondary);
+    }
+
+    p strong {
+      color: var(--text);
+    }
+
+    .highlight-line {
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1.05em;
+    }
+
+    blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 12px 20px;
+      margin: 20px 0;
+      background: var(--accent-dim);
+      border-radius: 0 8px 8px 0;
+      color: var(--text);
+      font-style: italic;
+    }
+
+    ul {
+      margin: 12px 0 16px 20px;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    li strong {
+      color: var(--text);
+    }
+
+    code {
+      font-family: "SF Mono", "Fira Code", "JetBrains Mono", Menlo, monospace;
+      background: var(--bg-code);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 16px 0;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.9em;
+    }
+
+    .keyword { color: var(--red); }
+    .string { color: var(--green); }
+    .comment { color: var(--text-secondary); font-style: italic; }
+    .property { color: var(--purple); }
+    .value { color: var(--orange); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.92em;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    td {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    td code {
+      font-size: 0.85em;
+    }
+
+    tr:hover td {
+      background: rgba(88, 166, 255, 0.04);
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 48px 0;
+    }
+
+    .timeline-badge {
+      display: inline-block;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 0.82em;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-family: "SF Mono", monospace;
+    }
+
+    .flow-diagram {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px 32px;
+      margin: 20px 0;
+      text-align: center;
+      font-family: "SF Mono", monospace;
+      font-size: 0.9em;
+      line-height: 2.2;
+      color: var(--text-secondary);
+    }
+
+    .flow-diagram .step {
+      color: var(--text);
+    }
+
+    .flow-diagram .arrow {
+      color: var(--accent);
+      display: block;
+      font-size: 0.85em;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .stat-card {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2em;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.85em;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .footer {
+      margin-top: 56px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-style: italic;
+      font-size: 0.95em;
+      line-height: 2;
+    }
+
+    .footer p {
+      margin-bottom: 8px;
+    }
+
+    .footer .punchline {
+      color: var(--text);
+      font-weight: 600;
+      font-style: normal;
+      font-size: 1.05em;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.6em; }
+      .hero { padding: 48px 16px 40px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .container { padding: 0 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-icon">
+    <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+  </div>
+  <h1>一个"嫌按钮太小"引发的<br>VSCode 插件开发记</h1>
+  <blockquote>聊天框右下角那个语音按钮，小得像一颗芝麻。大懒汉对着屏幕戳了三次没戳中，终于忍不了了——"给我整个大的。"于是 Qoder 花了十几分钟，从零撸了一个 VSCode 侧边栏插件。</blockquote>
+</header>
+
+<main class="container">
+
+  <!-- 数据概览 -->
+  <div class="stats-grid" style="margin-top: 48px;">
+    <div class="stat-card">
+      <span class="stat-number">10</span>
+      <span class="stat-label">分钟 &middot; 从需求到安装</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number">3.99</span>
+      <span class="stat-label">KB &middot; 插件体积</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number">0</span>
+      <span class="stat-label">行 &middot; 人类写的代码</span>
+    </div>
+  </div>
+
+  <!-- 起因 -->
+  <section class="section">
+    <h2>起因：那颗该死的芝麻</h2>
+    <p>Qoder 的聊天面板右下角有一排小图标：@、图片、斜杠、麦克风。功能都在，但对于一个习惯语音输入的人来说，那个麦克风图标实在太小了。</p>
+    <p>大懒汉截了一张图，把那个可怜的小按钮用红框圈了出来，像是在给它画遗像：</p>
+    <blockquote>"qoder 基于 vscode 开发。他的聊天对话空中的语音输入按钮太小了，如何开发一个 vscode 插件，配置一个巨大的话筒样式的悬浮按钮，方便输入？"</blockquote>
+    <p class="highlight-line">巨大的。话筒样式的。悬浮按钮。</p>
+    <p>好的，懂了。你要一个让盲人都能戳中的麦克风。</p>
+  </section>
+
+  <hr>
+
+  <!-- 三个灵魂拷问 -->
+  <section class="section">
+    <span class="timeline-badge">17:00</span>
+    <h2>三个灵魂拷问</h2>
+    <p>接到需求后，Qoder 没有急着写代码，而是先问了三个问题：</p>
+
+    <h3>问题一：按钮点击后干什么？</h3>
+    <ul>
+      <li>触发 Qoder 内置语音命令？</li>
+      <li>自己实现语音转文字？</li>
+      <li>模拟键盘快捷键？</li>
+    </ul>
+    <p>大懒汉选了第一个——"触发 Qoder 语音命令"。合理，能用现成的就别自己造。</p>
+
+    <h3>问题二：按钮放哪儿？</h3>
+    <p>三个选项：编辑器右下角悬浮、状态栏、侧边栏面板。</p>
+    <p>大懒汉选了侧边栏面板。</p>
+
+    <h3>问题三：新建项目还是塞进 ai-snap？</h3>
+    <p>"新建独立项目。"</p>
+    <p class="highlight-line">三个问题，三个明确的答案。需求分析完毕，耗时约 30 秒。</p>
+  </section>
+
+  <hr>
+
+  <!-- 逆向工程 -->
+  <section class="section">
+    <span class="timeline-badge">17:01</span>
+    <h2>逆向工程：翻 Qoder 的底裤</h2>
+    <p>要触发 Qoder 的语音命令，首先得知道命令叫什么。</p>
+    <p>Qoder 基于 VSCode，所有功能都注册为 command。问题是——语音输入的 command ID 是什么？文档里没写，UI 上也看不到。</p>
+    <p>Qoder 做了一件后端码农会做的事：直接去翻 Qoder.app 的安装包。</p>
+    <pre><code>/Applications/Qoder.app/Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js</code></pre>
+    <p>在这个压缩过的巨型 JS 文件里，搜索 "voice"，像在大海捞针。</p>
+    <p class="highlight-line">捞到了 14 根针：</p>
+    <table>
+      <tr><th>Command ID</th><th>功能</th></tr>
+      <tr><td><code>workbench.action.chat.voiceChatInChatView</code></td><td>在聊天视图中启动语音</td></tr>
+      <tr><td><code>workbench.action.chat.startVoiceChat</code></td><td>通用启动语音聊天</td></tr>
+      <tr><td><code>workbench.action.chat.holdToVoiceChatInChatView</code></td><td>按住启动语音</td></tr>
+      <tr><td><code>workbench.action.chat.stopListening</code></td><td>停止监听</td></tr>
+      <tr><td><code>workbench.action.chat.stopListeningAndSubmit</code></td><td>停止并提交</td></tr>
+      <tr><td><code>workbench.action.editorDictation.start</code></td><td>编辑器听写</td></tr>
+      <tr><td>...</td><td>...共 14 个</td></tr>
+    </table>
+    <p>目标锁定：<code>workbench.action.chat.voiceChatInChatView</code>——这就是那颗芝麻按钮背后的命令。</p>
+  </section>
+
+  <hr>
+
+  <!-- 架构设计 -->
+  <section class="section">
+    <span class="timeline-badge">17:02</span>
+    <h2>架构设计：一个按钮能有多复杂？</h2>
+    <p>一个按钮的插件，架构？听起来是不是小题大做了？</p>
+    <p>但 VSCode 扩展有自己的规矩。你不能随便往界面上贴一个 HTML 按钮——得通过 <strong>贡献点（Contribution Points）</strong> 注册视图容器，用 <strong>WebviewViewProvider</strong> 提供内容，通过 <strong>postMessage</strong> 在 Webview 和扩展宿主之间通信。</p>
+    <p>整个数据流是这样的：</p>
+    <div class="flow-diagram">
+      <span class="step">用户点击按钮</span>
+      <span class="arrow">&#8595;</span>
+      <span class="step">Webview 内的 JS 捕获 click 事件</span>
+      <span class="arrow">&#8595;</span>
+      <span class="step">postMessage({ command: 'startVoice' })</span>
+      <span class="arrow">&#8595;</span>
+      <span class="step">extension.ts 的 onDidReceiveMessage 回调</span>
+      <span class="arrow">&#8595;</span>
+      <span class="step">vscode.commands.executeCommand('...voiceChatInChatView')</span>
+      <span class="arrow">&#8595;</span>
+      <span class="step">Qoder 内置语音输入启动</span>
+    </div>
+    <p>一个按钮，穿越了四层边界。VSCode 的插件体系就是这样——<strong>安全但啰嗦</strong>。</p>
+  </section>
+
+  <hr>
+
+  <!-- 四分钟五个文件 -->
+  <section class="section">
+    <span class="timeline-badge">17:03 ~ 17:06</span>
+    <h2>四分钟，五个文件</h2>
+    <p>设计确定，开始写代码。</p>
+
+    <h3>package.json —— 扩展的身份证</h3>
+    <pre><code>{
+  <span class="property">"contributes"</span>: {
+    <span class="property">"viewsContainers"</span>: {
+      <span class="property">"activitybar"</span>: [{
+        <span class="property">"id"</span>: <span class="string">"voice-mic"</span>,
+        <span class="property">"title"</span>: <span class="string">"Voice Input"</span>,
+        <span class="property">"icon"</span>: <span class="string">"$(mic)"</span>
+      }]
+    },
+    <span class="property">"views"</span>: {
+      <span class="property">"voice-mic"</span>: [{
+        <span class="property">"type"</span>: <span class="string">"webview"</span>,
+        <span class="property">"id"</span>: <span class="string">"voiceMicButton.panel"</span>,
+        <span class="property">"name"</span>: <span class="string">"Voice Input"</span>
+      }]
+    }
+  }
+}</code></pre>
+    <p>这段配置告诉 VSCode：在左侧活动栏加一个麦克风图标，点击后展开一个 Webview 侧边栏面板。</p>
+
+    <h3>extension.ts —— 核心逻辑，一个文件搞定一切</h3>
+    <ul>
+      <li><code>MicButtonViewProvider</code>：实现 <code>WebviewViewProvider</code> 接口，负责渲染那个"巨大的"按钮</li>
+      <li><code>triggerVoiceInput()</code>：执行语音命令，带 fallback——先试聊天视图专用的，失败了再试通用的</li>
+      <li>同时注册了 <code>voiceMicButton.startVoice</code> 命令，方便绑定快捷键</li>
+    </ul>
+
+    <h3>按钮的 UI —— 整个项目最用心的部分</h3>
+    <ul>
+      <li><strong>120px 的大圆</strong>，占据侧边栏宽度的大部分——再也不会戳不中了</li>
+      <li>麦克风 SVG 图标，52px，清晰醒目</li>
+      <li>悬停时放大 1.08 倍 + 蓝色光晕</li>
+      <li>点击时缩小到 0.96 倍，给手指一个"按下去了"的反馈</li>
+      <li><strong>录音状态</strong>：按钮变红，配合脉冲动画——一圈一圈的红色波纹向外扩散</li>
+      <li>全部使用 <code>--vscode-*</code> CSS 变量，自动适配暗色和亮色主题</li>
+    </ul>
+    <p><strong>tsconfig.json</strong> + <strong>.vscodeignore</strong> —— 编译配置和打包排除，标准模板。</p>
+    <p class="highlight-line">五个文件，四分钟。</p>
+  </section>
+
+  <hr>
+
+  <!-- 编译 -->
+  <section class="section">
+    <span class="timeline-badge">17:06</span>
+    <h2>编译：零错误</h2>
+    <pre><code><span class="comment">$ npm install</span>
+added 2 packages, and audited 3 packages in 4s
+
+<span class="comment">$ npm run compile</span>
+> tsc -p ./</code></pre>
+    <p>干干净净，零错误，零警告。TypeScript 编译通过。</p>
+  </section>
+
+  <hr>
+
+  <!-- 打包 -->
+  <section class="section">
+    <span class="timeline-badge">17:07</span>
+    <h2>打包：3.99 KB 的插件</h2>
+    <pre><code><span class="comment">$ npx @vscode/vsce package --allow-missing-repository</span>
+DONE  Packaged: voice-mic-button-0.1.0.vsix (4 files, 3.99 KB)</code></pre>
+    <p>3.99 KB。一个"巨大的麦克风按钮"，打包后不到 4KB。</p>
+    <p>插件里只有 4 个文件：清单、元数据、和一个 5.88 KB 的 JS。极简。</p>
+  </section>
+
+  <hr>
+
+  <!-- 安装 -->
+  <section class="section">
+    <span class="timeline-badge">17:08</span>
+    <h2>安装</h2>
+    <p>大懒汉说了两个字：<strong>"帮我执行安装"</strong>。</p>
+    <p>第一次尝试 <code>qoder</code> 命令——不存在。第二次尝试 <code>code</code> 命令——也不在 PATH 里。</p>
+    <p>第三次，直接从 Qoder.app 内部找到了 CLI：</p>
+    <pre><code><span class="comment">$ /Applications/Qoder.app/Contents/Resources/app/bin/code \</span>
+<span class="comment">    --install-extension voice-mic-button-0.1.0.vsix</span>
+
+Extension 'voice-mic-button-0.1.0.vsix' was successfully installed.</code></pre>
+    <p>完事了。重新加载窗口后，左侧活动栏多了一个麦克风图标。点开，一个大大的蓝色圆形按钮安静地待在侧边栏里，等着被戳。</p>
+    <p class="highlight-line">这次，闭着眼都能戳中。</p>
+  </section>
+
+  <hr>
+
+  <!-- 复盘 -->
+  <section class="section">
+    <h2>复盘：一颗芝麻的启示</h2>
+
+    <h3>关于时间</h3>
+    <table>
+      <tr><th>阶段</th><th>耗时</th><th>内容</th></tr>
+      <tr><td>需求确认</td><td>~1 分钟</td><td>3 个问题，3 个选择</td></tr>
+      <tr><td>逆向分析</td><td>~1 分钟</td><td>翻出 14 个语音命令 ID</td></tr>
+      <tr><td>架构设计</td><td>~1 分钟</td><td>确定数据流和技术方案</td></tr>
+      <tr><td>编码</td><td>~4 分钟</td><td>5 个文件，含完整 UI</td></tr>
+      <tr><td>编译打包</td><td>~2 分钟</td><td>npm install + tsc + vsce</td></tr>
+      <tr><td>安装</td><td>~1 分钟</td><td>找到 CLI 路径并安装</td></tr>
+    </table>
+    <p><strong>总计约 10 分钟。</strong> 从"这个按钮太小了"到"新按钮已安装"。</p>
+
+    <h3>关于 VSCode 扩展开发</h3>
+    <p>对于没做过 VSCode 扩展的人来说，最大的门槛不是代码本身，而是那套<strong>贡献点系统</strong>——你得知道 <code>viewsContainers</code>、<code>views</code>、<code>WebviewViewProvider</code> 这些概念怎么组合。代码量可能只有几十行，但如果不了解这套注册机制，你甚至不知道从哪儿开始。</p>
+    <p>AI 的价值在这里体现得很明显：它把"我想在侧边栏加个按钮"这句自然语言，翻译成了 VSCode 能理解的配置和 API 调用。</p>
+
+    <h3>关于那个 fallback</h3>
+    <p><code>triggerVoiceInput()</code> 函数里有一个小细节：</p>
+    <pre><code>vscode.commands
+  .executeCommand(<span class="string">'workbench.action.chat.voiceChatInChatView'</span>)
+  .then(<span class="value">undefined</span>, () => {
+    <span class="keyword">return</span> vscode.commands.executeCommand(
+      <span class="string">'workbench.action.chat.startVoiceChat'</span>
+    );
+  });</code></pre>
+    <p>先试专用命令，失败了再试通用命令。这是防御性编程——万一 Qoder 某个版本改了命令名呢？多一层 fallback，少一次白跑。</p>
+    <p>后端码农的直觉：<strong>调用外部服务永远要有降级方案。</strong> 不管对面是微服务还是 VSCode 命令。</p>
+  </section>
+
+  <!-- 尾声 -->
+  <div class="footer">
+    <p>本文由 Qoder 根据开发过程整理撰写。大懒汉全程只做了三件事：截了一张图、回答了三个选择题、说了句"帮我执行安装"。剩下的——逆向分析、架构设计、编码、编译、打包、安装、写开发记——全是 Qoder 干的。</p>
+    <p>大懒汉的技术贡献：0 行代码。<br>大懒汉的核心贡献：嫌按钮太小。</p>
+    <p class="punchline">有时候，推动技术进步的不是什么宏大的愿景，就是一个朴素的需求：能不能把这个破按钮整大点？</p>
+  </div>
+
+</main>
+
+</body>
+</html>

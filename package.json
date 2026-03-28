@@ -1,0 +1,68 @@
+{
+  "name": "voice-mic-button",
+  "displayName": "Voice Mic Button",
+  "description": "A large floating microphone button in the sidebar for easy voice input",
+  "version": "0.6.2",
+  "publisher": "ola",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:voiceMicButton.panel",
+    "onCommand:voiceMicButton.startVoice",
+    "onCommand:voiceMicButton.stopAndSend"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "voice-mic",
+          "title": "Voice Input",
+          "icon": "$(mic)"
+        }
+      ]
+    },
+    "views": {
+      "voice-mic": [
+        {
+          "type": "webview",
+          "id": "voiceMicButton.panel",
+          "name": "Voice Input",
+          "icon": "$(mic)"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "voiceMicButton.startVoice",
+        "title": "Start Voice Input",
+        "icon": "$(mic)"
+      },
+      {
+        "command": "voiceMicButton.stopAndSend",
+        "title": "Stop Voice & Send to AI"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "voiceMicButton.stopAndSend",
+        "key": "ctrl+m",
+        "mac": "cmd+m",
+        "when": "voiceMicButton.isRecording"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --allow-missing-repository --allow-star-activation"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}
