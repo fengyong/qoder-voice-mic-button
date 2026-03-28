@@ -119,7 +119,7 @@ Qoder 有扩展缓存机制。如果不更新 `package.json` 版本号，安装�
 
 ### 编译安装
 ```bash
-cd /Users/ola/qoder/voice-mic-button && \
+cd /Users/fengyong/qoder/voice-mic-button && \
 npm run compile && \
 rm -f voice-mic-button-*.vsix && \
 echo "y" | npm run package && \

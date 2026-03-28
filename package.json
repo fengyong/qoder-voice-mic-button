@@ -3,7 +3,7 @@
   "displayName": "Voice Mic Button",
   "description": "A large microphone button in the sidebar for voice input to Qoder AI chat",
   "version": "1.0.0",
-  "publisher": "ola",
+  "publisher": "fengyong",
   "engines": {
     "vscode": "^1.85.0"
   },

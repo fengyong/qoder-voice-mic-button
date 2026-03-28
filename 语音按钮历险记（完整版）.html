@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qoder 历险记第二集：一颗芝麻引发的语音大冒险</title>
+<style>
+  body { max-width: 680px; margin: 0 auto; padding: 20px; font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ========== 封面图 ========== -->
+<section style="margin: 0 0 10px; text-align: center;">
+  <img src="docs/screenshot-voice.png" style="max-width: 100%; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.12);" alt="语音按钮插件实际效果：左侧巨大的麦克风按钮，中间编辑器，右侧 Qoder AI 聊天框">
+  <p style="font-size: 13px; color: #999; margin-top: 8px;">实际效果截图 &mdash; 由 <a href="https://github.com/fengyong/ai-snap" style="color: #3a7bd5; text-decoration: none; border-bottom: 1px solid #b8d4f0;">AISnap</a>（昨天 Qoder 开发的截图工具，详见<span style="color: #3a7bd5;">第一集</span>）截取并高亮选中区域</p>
+</section>
+
+<!-- ========== 系列标识 ========== -->
+<section style="text-align: center; padding: 10px 0 0;">
+  <p style="font-size: 13px; color: #888; letter-spacing: 3px; margin: 0;">QODER 历险记 &middot; 第二集</p>
+</section>
+
+<!-- ========== 标题 ========== -->
+<section style="text-align: center; padding: 16px 0 10px;">
+  <h1 style="font-size: 24px; font-weight: 700; color: #1a1a1a; letter-spacing: 1px; line-height: 1.6; margin: 0;">一颗芝麻引发的<br>语音大冒险</h1>
+</section>
+
+<!-- ========== 引言 ========== -->
+<section style="margin: 20px 0 30px; padding: 20px 24px; background: linear-gradient(135deg, #f0f4f8 0%, #e8eef5 100%); border-radius: 8px; border-left: 4px solid #3a7bd5;">
+  <p style="font-size: 15px; color: #4a5568; line-height: 1.9; margin: 0; font-style: italic;">大懒汉嫌语音按钮太小，Qoder 花了 10 分钟造了一个巨大的。按钮是够大了，但声音说出去之后，文字却怎么也到不了 AI 聊天框。接下来的 15 个版本、一次让整个应用宕机的崩溃、和一段深夜逆向源码的冒险，才把这条路彻底走通。</p>
+</section>
+
+<!-- ========== 数据概览 ========== -->
+<section style="margin: 0 0 30px; display: flex; gap: 12px; justify-content: center;">
+  <div style="flex: 1; text-align: center; padding: 16px 8px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+    <span style="font-size: 28px; font-weight: 800; color: #3a7bd5; display: block;">10</span>
+    <span style="font-size: 12px; color: #888;">分钟造按钮</span>
+  </div>
+  <div style="flex: 1; text-align: center; padding: 16px 8px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+    <span style="font-size: 28px; font-weight: 800; color: #e74c3c; display: block;">15+</span>
+    <span style="font-size: 12px; color: #888;">版本才走通</span>
+  </div>
+  <div style="flex: 1; text-align: center; padding: 16px 8px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+    <span style="font-size: 28px; font-weight: 800; color: #27ae60; display: block;">1</span>
+    <span style="font-size: 12px; color: #888;">次严重崩溃</span>
+  </div>
+  <div style="flex: 1; text-align: center; padding: 16px 8px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+    <span style="font-size: 28px; font-weight: 800; color: #d4690e; display: block;">0</span>
+    <span style="font-size: 12px; color: #888;">行文档可参考</span>
+  </div>
+</section>
+
+<!-- ========== 分割线：上篇 ========== -->
+<section style="margin: 40px 0 30px; text-align: center;">
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+  <span style="font-size: 14px; color: #3a7bd5; font-weight: 600; letter-spacing: 2px;">上 篇</span>
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+</section>
+
+<section style="text-align: center; margin: 0 0 30px;">
+  <h2 style="font-size: 20px; font-weight: 700; color: #2b5b84; margin: 0;">十分钟，造一个巨大的按钮</h2>
+  <p style="font-size: 13px; color: #999; margin: 8px 0 0;">从"这个按钮太小了"到"新按钮已安装"</p>
+</section>
+
+<!-- ========== 起因 ========== -->
+<section style="margin: 35px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;">起因：那颗该死的芝麻</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">Qoder 的聊天面板右下角有一排小图标：@、图片、斜杠、麦克风。功能都在，但对于一个习惯语音输入的人来说，那个麦克风图标实在太小了。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">大懒汉截了一张图，把那个可怜的小按钮用红框圈了出来，像是在给它画遗像：</p>
+
+  <blockquote style="margin: 16px 0; padding: 14px 20px; background: #fffef5; border-left: 4px solid #f0c040; border-radius: 0 6px 6px 0; font-size: 15px; color: #5a4a00; line-height: 1.8;">
+    "qoder 基于 vscode 开发。他的聊天对话空中的语音输入按钮太小了，如何开发一个 vscode 插件，配置一个巨大的话筒样式的悬浮按钮，方便输入？"
+  </blockquote>
+
+  <p style="font-size: 16px; color: #2b5b84; line-height: 2; margin: 16px 0; font-weight: 600;">巨大的。话筒样式的。悬浮按钮。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">好的，懂了。你要一个让盲人都能戳中的麦克风。</p>
+</section>
+
+<!-- ========== 三个灵魂拷问 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;"><span style="color: #d4690e;">17:00</span> &mdash; 三个灵魂拷问</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">接到需求后，Qoder 没有急着写代码，而是先问了三个问题：</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #1a3a5c;">问题一：按钮点击后干什么？</strong></p>
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">大懒汉选了"触发 Qoder 语音命令"。合理，能用现成的就别自己造。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #1a3a5c;">问题二：按钮放哪儿？</strong></p>
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">侧边栏面板。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #1a3a5c;">问题三：新建项目还是塞进 ai-snap？</strong></p>
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">"新建独立项目。"</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">三个问题，三个明确的答案。需求分析完毕，耗时约 30 秒。</p>
+</section>
+
+<!-- ========== 逆向工程 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;"><span style="color: #d4690e;">17:01</span> &mdash; 逆向工程：翻 Qoder 的底裤</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">要触发 Qoder 的语音命令，首先得知道命令叫什么。文档里没写，UI 上也看不到。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">Qoder 做了一件后端码农会做的事：直接去翻 Qoder.app 的安装包。在一个压缩过的巨型 JS 文件里搜索 "voice"，像在大海捞针。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 8px;"><strong style="color: #1a3a5c;">捞到了 14 根针：</strong></p>
+
+  <section style="margin: 12px 0 16px; padding: 14px 18px; background: #f5f8fc; border-radius: 8px; border: 1px solid #d6e4f0; font-size: 14px; color: #333; line-height: 2;">
+    <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">voiceChatInChatView</code> &mdash; 在聊天视图中启动语音<br>
+    <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">startVoiceChat</code> &mdash; 通用启动语音聊天<br>
+    <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">stopListeningAndSubmit</code> &mdash; 停止并提交<br>
+    <span style="color: #888;">...共 14 个语音相关命令</span>
+  </section>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">目标锁定：<code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">voiceChatInChatView</code> &mdash; 这就是那颗芝麻按钮背后的命令。</p>
+</section>
+
+<!-- ========== 架构设计 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;"><span style="color: #d4690e;">17:02</span> &mdash; 架构设计：一个按钮能有多复杂？</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">VSCode 扩展有自己的规矩。你不能随便往界面上贴一个 HTML 按钮 &mdash; 得通过<strong style="color: #1a3a5c;">贡献点</strong>注册视图容器，用 <strong style="color: #1a3a5c;">WebviewViewProvider</strong> 提供内容，通过 <strong style="color: #1a3a5c;">postMessage</strong> 在 Webview 和扩展宿主之间通信。</p>
+
+  <section style="margin: 16px 0; padding: 18px 24px; background: #f9fafb; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; font-size: 14px; line-height: 2.4; color: #333;">
+    <span style="font-weight: 600;">用户点击按钮</span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span>Webview 内的 JS 捕获 click 事件</span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span><code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">postMessage({ command: 'startVoice' })</code></span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span>extension.ts 的 onDidReceiveMessage 回调</span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span style="font-weight: 600;">Qoder 内置语音输入启动</span>
+  </section>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin: 16px 0;">一个按钮，穿越了四层边界。VSCode 的插件体系就是这样 &mdash; <strong style="color: #1a3a5c;">安全但啰嗦</strong>。</p>
+</section>
+
+<!-- ========== 四分钟五文件 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;"><span style="color: #d4690e;">17:03 ~ 17:06</span> &mdash; 四分钟，五个文件</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">设计确定，开始写代码。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #1a3a5c;">按钮的 UI</strong> &mdash; 大概是整个项目最用心的部分：</p>
+
+  <section style="margin: 12px 0 16px; padding: 14px 18px; background: #f5f8fc; border-radius: 8px; border: 1px solid #d6e4f0; font-size: 14px; color: #333; line-height: 2.2;">
+    &#8226;&ensp;120px 的大圆，占据侧边栏宽度的大部分 &mdash; 再也不会戳不中了<br>
+    &#8226;&ensp;麦克风 SVG 图标，52px，清晰醒目<br>
+    &#8226;&ensp;悬停时放大 1.08 倍 + 蓝色光晕<br>
+    &#8226;&ensp;点击时缩小到 0.96 倍，给手指一个"按下去了"的反馈<br>
+    &#8226;&ensp;录音状态：按钮变红，配合脉冲动画 &mdash; 一圈一圈的红色波纹向外扩散<br>
+    &#8226;&ensp;全部使用 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">--vscode-*</code> CSS 变量，自动适配暗色和亮色主题
+  </section>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">五个文件，四分钟。从 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">package.json</code> 到 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">extension.ts</code>，从配置到 UI 到交互，一气呵成。</p>
+</section>
+
+<!-- ========== 编译打包安装 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;"><span style="color: #d4690e;">17:06 ~ 17:08</span> &mdash; 编译、打包、安装</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">零错误编译通过。打包后 <strong style="color: #1a3a5c;">3.99 KB</strong>。一个"巨大的麦克风按钮"，打包后不到 4KB。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">安装也不顺利 &mdash; 先试 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">qoder</code> 命令不存在，再试 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">code</code> 命令也没有。第三次，直接从 Qoder.app 内部找到 CLI，安装成功。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">重新加载窗口后，左侧活动栏多了一个麦克风图标。点开，一个大大的蓝色圆形按钮安静地待在侧边栏里，等着被戳。</p>
+
+  <p style="font-size: 16px; color: #2b5b84; line-height: 2; margin: 24px 0; text-align: center; font-weight: 600;">这次，闭着眼都能戳中。</p>
+
+  <!-- 上篇数据 -->
+  <section style="margin: 24px 0; padding: 20px; background: linear-gradient(135deg, #2b5b84 0%, #3a7bd5 100%); border-radius: 8px; text-align: center;">
+    <p style="font-size: 16px; color: #fff; line-height: 1.8; margin: 0; font-weight: 600;">从"这个按钮太小了"到"新按钮已安装"，总计约 10 分钟。<br>大懒汉的技术贡献：0 行代码。核心贡献：嫌按钮太小。</p>
+  </section>
+</section>
+
+<!-- ========== 转折 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;">但是 &mdash;</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">按下去之后，什么都没发生。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">语音命令 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">voiceChatInChatView</code> 返回 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">undefined</code>，静默失败，没有任何报错。就像你对着一堵墙喊话，墙很礼貌地接受了你的声波，然后什么都不做。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;">大懒汉说：</p>
+  <blockquote style="margin: 16px 0; padding: 14px 20px; background: #fffef5; border-left: 4px solid #f0c040; border-radius: 0 6px 6px 0; font-size: 15px; color: #5a4a00; line-height: 1.8;">"看看是什么问题。"</blockquote>
+
+  <p style="font-size: 15px; color: #555; line-height: 2; margin-bottom: 16px; font-style: italic;">于是 Qoder 开始了一段漫长的侦探之旅。</p>
+</section>
+
+<!-- ========== 分割线：下篇 ========== -->
+<section style="margin: 50px 0 30px; text-align: center;">
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+  <span style="font-size: 14px; color: #e74c3c; font-weight: 600; letter-spacing: 2px;">下 篇</span>
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+</section>
+
+<section style="text-align: center; margin: 0 0 30px;">
+  <h2 style="font-size: 20px; font-weight: 700; color: #2b5b84; margin: 0;">"声音到不了对岸"的侦探故事</h2>
+  <p style="font-size: 13px; color: #999; margin: 8px 0 0;">15 个版本，3 个突破点，1 次崩溃</p>
+</section>
+
+<!-- ========== 第一幕 ========== -->
+<section style="margin: 35px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;">第一幕：误入歧途</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">Web Speech API &mdash; 此路不通</strong></p>
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">第一反应是绕开 Qoder 的内置命令，自己在 Webview 里调浏览器的 Web Speech API 做语音识别。结果：<code style="background: #fde8e8; padding: 2px 6px; border-radius: 3px; font-size: 13px; color: #c0392b;">not-allowed</code>。Qoder 的 Webview 运行在沙箱里，麦克风权限被彻底封死。就像你站在隔音玻璃后面试图对外面喊话 &mdash; 嘴在动，但声音出不去。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.3.8 &mdash; 加调试面板</strong></p>
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">既然命令静默失败，那就加日志。Qoder 在按钮下方塞了一个调试面板，每一步操作都输出到屏幕上。从此这个"巨大的麦克风按钮"下面多了一小片密密麻麻的日志文字。优雅吗？不优雅。有用吗？救命。</p>
+</section>
+
+<!-- ========== 第二幕 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #e74c3c; padding-bottom: 8px; margin-bottom: 20px;">第二幕：那次让 Qoder 宕机的操作</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.3.9 &mdash; 崩溃事件</strong></p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">Qoder 发现了一个命令：<code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">workbench.action.aichat.open</code> &mdash; 能打开 Qoder 的 AI 聊天面板。于是写了一段代码：先打开聊天，再 postMessage 通知 Webview 更新状态。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">逻辑上没毛病。执行上 &mdash; <strong style="color: #e74c3c;">Qoder 崩了。</strong></p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">不是普通的报错，是<strong style="color: #e74c3c;">整个应用严重异常</strong>。窗口卡死，按钮消失，连 DevTools 都打不开。就像你拆了自己正在站的地板 &mdash; <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">aichat.open</code> 切换了 UI 面板，把 Webview 从 DOM 里直接摧毁了，后续的 postMessage 就像往一个已经拆掉的信箱里塞信。</p>
+
+  <blockquote style="margin: 16px 0; padding: 14px 20px; background: #fdf2f2; border-left: 4px solid #e74c3c; border-radius: 0 6px 6px 0; font-size: 15px; color: #8b0000; line-height: 1.8;">
+    大懒汉："出了严重异常。按钮不见了。调试页面也打不开了。"
+  </blockquote>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;"><strong style="color: #1a3a5c;">紧急抢修</strong>：手动清理残留文件，强制退出重启。同时引入了 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">safeSend</code> 模式 &mdash; 所有 postMessage 都用 try/catch 包裹，以后再也不会因为 Webview 被销毁而把整个应用拖下水。</p>
+
+  <p style="font-size: 16px; color: #2b5b84; line-height: 2; margin: 24px 0; text-align: center; font-weight: 600;">教训：在 VSCode 扩展里，永远不要假设你的 UI 还活着。</p>
+</section>
+
+<!-- ========== 第三幕 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;">第三幕：命令枚举 &mdash; 摸清家底</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.4.0 &mdash; 安全诊断版</strong></p>
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">被崩溃吓到了。这次不执行任何命令，只枚举 &mdash; 把 Qoder 注册的所有包含 voice、speech、mic、chat 的命令全部列出来。</p>
+
+  <section style="margin: 16px 0; padding: 14px 18px; background: #f5f8fc; border-radius: 8px; border: 1px solid #d6e4f0; font-size: 14px; color: #333; line-height: 2.2;">
+    <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">quickVoiceChat</code> &mdash; 弹出独立悬浮语音框<br>
+    <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">startVoiceChat</code> &mdash; 启动语音聊天<br>
+    <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">voiceChatInChatView</code> &mdash; 在聊天视图内启动语音<br>
+    <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">holdToVoiceChatInChatView</code> &mdash; 按住说话<br>
+    <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">stopListening</code> / <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">stopListeningAndSubmit</code> &mdash; 停止 / 停止并提交
+  </section>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin: 16px 0;">大懒汉问了一个好问题："是否 VSCode 需要安装插件才能支持语音？"答案是不需要 &mdash; Qoder 自带了完整的语音支持，命令都在，只是没人告诉我们该用哪个。</p>
+</section>
+
+<!-- ========== 第四幕 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #27ae60; padding-bottom: 8px; margin-bottom: 20px;">第四幕：曙光初现</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.4.1 &mdash; startVoiceChat：有动静了</strong></p>
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">直接调用 startVoiceChat。macOS 顶部状态栏出现了橙色圆点（麦克风正在使用），界面上也有录音动画。语音识别确实启动了！但 &mdash; 文字没有进入任何聊天框。像一封寄出去但没有收件地址的信。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.4.4 &mdash; quickVoiceChat：第一次看到文字！</strong></p>
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">换一个命令试试。quickVoiceChat 弹出了一个独立的悬浮输入框。点击麦克风按钮 &rarr; 悬浮框弹出 &rarr; 对着电脑说话 &rarr;</p>
+
+  <blockquote style="margin: 16px 0; padding: 14px 20px; background: #f0fff4; border-left: 4px solid #27ae60; border-radius: 0 6px 6px 0; font-size: 15px; color: #1a5c2d; line-height: 1.8;">
+    大懒汉："弹出了悬浮框，文字出现了！"
+  </blockquote>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">这是整个项目中<strong style="color: #27ae60;">第一次真正看到语音识别产生的文字</strong>。悬浮框里清清楚楚地显示着刚才说的话。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">但 &mdash; 文字出现在悬浮框里，没有送到 AI 聊天框。就像你成功地把信写好了，但信还在你手里，没有邮递员。</p>
+
+  <!-- 突破点1 -->
+  <section style="margin: 20px 0; padding: 14px 20px; background: #f0f6ff; border-radius: 8px; border: 1px solid #b8d4f0; text-align: center;">
+    <p style="font-size: 12px; color: #3a7bd5; font-weight: 600; letter-spacing: 2px; margin: 0 0 4px;">&#9733; 突破点 #1</p>
+    <p style="font-size: 15px; color: #1a3a5c; font-weight: 600; margin: 0;">quickVoiceChat 文字出现 &mdash; 证明语音识别可用</p>
+  </section>
+</section>
+
+<!-- ========== 第五幕 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;">第五幕：双聊天系统 &mdash; 真正的迷宫</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.4.6 ~ v0.5.1 &mdash; 各种失败的尝试</strong></p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;"><strong>clipboard 中转</strong>：让语音提交到标准聊天，然后 copyAll 复制聊天内容。结果 copyAll 复制了 Webview 的调试日志。焦点在哪儿，就复制哪儿的内容。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;"><strong>openInChatView 转发</strong>：文字确实进了聊天视图 &mdash; 但是 <strong style="color: #e74c3c;">VS Code 的标准聊天</strong>，不是 <strong style="color: #27ae60;">Qoder 的 AI 聊天</strong>。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;">等等。两个聊天？</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 8px;"><strong style="color: #1a3a5c;">核心发现：Qoder 有两套独立的聊天系统</strong></p>
+
+  <!-- 双聊天系统表格 -->
+  <table style="width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 14px;">
+    <tr>
+      <th style="text-align: left; padding: 10px 14px; background: #f5f8fc; border: 1px solid #d6e4f0; color: #2b5b84; font-weight: 600;">系统</th>
+      <th style="text-align: left; padding: 10px 14px; background: #f5f8fc; border: 1px solid #d6e4f0; color: #2b5b84; font-weight: 600;">命令前缀</th>
+      <th style="text-align: left; padding: 10px 14px; background: #f5f8fc; border: 1px solid #d6e4f0; color: #2b5b84; font-weight: 600;">身份</th>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">VS Code 标准聊天</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;"><code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">chat.*</code></td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">所有语音命令的归属</td>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">Qoder AI 聊天</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;"><code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">aichat.*</code></td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">用户实际使用的 AI 对话</td>
+    </tr>
+  </table>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;"><strong style="color: #e74c3c;">所有语音命令都属于标准聊天体系。</strong>语音识别完全正常，但识别结果只会进入标准聊天，永远到不了 Qoder AI 聊天。</p>
+
+  <p style="font-size: 15px; color: #555; line-height: 2; margin-bottom: 16px; font-style: italic;">这就像你寄了一封信，但邮局把它送到了隔壁那栋楼 &mdash; 长得一模一样的楼，但不是你要去的那栋。</p>
+</section>
+
+<!-- ========== 第六幕 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #27ae60; padding-bottom: 8px; margin-bottom: 20px;">第六幕：逆向源码 &mdash; 打开那扇门</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.5.2 ~ v0.5.3 &mdash; 最具迷惑性的失败</strong></p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">既然两套系统是独立的，那就需要一座桥。Qoder 发现了 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">aichat.sendText</code> 命令 &mdash; 看名字就是往 AI 聊天发文字。</p>
+
+  <section style="margin: 12px 0; padding: 14px 18px; background: #f9fafb; border-radius: 8px; border: 1px solid #e2e8f0; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; line-height: 1.8; color: #333;">
+    <span style="color: #888;">// 传字符串试试</span><br>
+    <span style="color: #c0392b;">await</span> vscode.commands.executeCommand(<span style="color: #27ae60;">'aichat.sendText'</span>, <span style="color: #27ae60;">'你好'</span>);
+  </section>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin: 16px 0;">执行了。没报错。<strong style="color: #e74c3c;">但什么都没发生。</strong></p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">没有任何错误提示，没有任何反馈，就是 &mdash; 无效。像一把钥匙插进了锁孔，转得动，但门不开。这是整个项目中最令人崩溃的时刻。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.5.4 &mdash; 翻源码！</strong></p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">Qoder 做了和 ai-snap 项目同样的事 &mdash; 翻 Qoder 应用程序包的打包源码。在巨大的压缩 JS 文件中搜索 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">aichat.sendText</code>，找到了命令注册处的参数解构代码。<strong style="color: #1a3a5c;">真相大白</strong>：</p>
+
+  <p style="font-size: 16px; color: #e74c3c; line-height: 2; margin: 20px 0; text-align: center; font-weight: 700;">它要的不是字符串，是对象。</p>
+
+  <section style="margin: 16px 0; padding: 14px 18px; background: #f9fafb; border-radius: 8px; border: 1px solid #e2e8f0; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; line-height: 1.8; color: #333;">
+    <span style="color: #888;">// 这样不行 &mdash; 静默失败</span><br>
+    executeCommand(<span style="color: #27ae60;">'aichat.sendText'</span>, <span style="color: #27ae60;">'你好'</span>);<br><br>
+    <span style="color: #888;">// 这样才行</span><br>
+    executeCommand(<span style="color: #27ae60;">'aichat.sendText'</span>, {<br>
+    &ensp;&ensp;isNewChat: <span style="color: #d4690e;">true</span>,<br>
+    &ensp;&ensp;content: <span style="color: #27ae60;">'你好'</span>,<br>
+    &ensp;&ensp;isSend: <span style="color: #d4690e;">true</span>,<br>
+    &ensp;&ensp;chatMode: <span style="color: #27ae60;">'agent'</span><br>
+    });
+  </section>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin: 16px 0;">改成对象参数，执行。</p>
+
+  <blockquote style="margin: 16px 0; padding: 14px 20px; background: #f0fff4; border-left: 4px solid #27ae60; border-radius: 0 6px 6px 0; font-size: 15px; color: #1a5c2d; line-height: 1.8;">
+    大懒汉："excellent！聊天框看到了！"
+  </blockquote>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;"><strong style="color: #27ae60;">"Hello from voice mic button test!" 出现在了 Qoder AI 聊天框中。</strong></p>
+
+  <p style="font-size: 15px; color: #555; line-height: 2; margin-bottom: 16px; font-style: italic;">这是整个项目的分水岭。那扇门，开了。</p>
+
+  <!-- 突破点2 -->
+  <section style="margin: 20px 0; padding: 14px 20px; background: #f0f6ff; border-radius: 8px; border: 1px solid #b8d4f0; text-align: center;">
+    <p style="font-size: 12px; color: #3a7bd5; font-weight: 600; letter-spacing: 2px; margin: 0 0 4px;">&#9733; 突破点 #2</p>
+    <p style="font-size: 15px; color: #1a3a5c; font-weight: 600; margin: 0;">aichat.sendText 对象参数 &mdash; 打通到 AI 聊天的通道</p>
+  </section>
+</section>
+
+<!-- ========== 第七幕 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;">第七幕：最后一块拼图 &mdash; 焦点争夺战</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.6.0 ~ v0.6.1 &mdash; 完整管线，但文字提取失败</strong></p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 12px;">三个环节已经分别验证成功：</p>
+  <section style="margin: 0 0 16px; padding: 12px 18px; background: #f5f8fc; border-radius: 8px; border: 1px solid #d6e4f0; font-size: 14px; color: #333; line-height: 2.2;">
+    &#9312;&ensp;quickVoiceChat 能做语音识别<br>
+    &#9313;&ensp;aichat.sendText + 对象参数能送到 AI 聊天<br>
+    &#9314;&ensp;中间只差一步：把识别出的文字从悬浮框里<strong>拿出来</strong>
+  </section>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">方案：stopListening &rarr; selectAll &rarr; copy &rarr; 读剪贴板 &rarr; aichat.sendText。逻辑上完美。但实际测试：</p>
+
+  <section style="margin: 12px 0 16px; padding: 14px 18px; background: #fdf6f6; border-radius: 8px; border: 1px solid #f0d0d0; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; line-height: 1.8; color: #888;">
+    [7] Clipboard (0 chars):<br>
+    [8] Parsed text: ""<br>
+    [9] No text captured.
+  </section>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">零字符。什么都没复制到。问题出在<strong style="color: #e74c3c;">焦点</strong>：用户点击 Webview 里的停止按钮时，焦点从悬浮输入框转移到了 Webview。之后的 selectAll 全选了 Webview 的内容（调试日志），copy 复制的也是调试日志。悬浮框里的文字？纹丝不动。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;"><strong style="color: #d4690e;">v0.6.2 &mdash; Cmd+M：不抢焦点的停止键</strong></p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">解决方案出奇地简单：<strong style="color: #1a3a5c;">别用按钮停止，用键盘快捷键。</strong>注册一个全局快捷键 Cmd+M，绑定到 stopAndSend 命令。键盘快捷键的妙处在于 &mdash; <strong style="color: #27ae60;">它不改变焦点</strong>。按下 Cmd+M 时，焦点还在悬浮输入框上，selectAll 选中的就是输入框里的文字，copy 复制的也是。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;">安装，Cmd+Q 重启，点击麦克风，说话，按 Cmd+M &mdash;</p>
+
+  <blockquote style="margin: 16px 0; padding: 14px 20px; background: #f0fff4; border-left: 4px solid #27ae60; border-radius: 0 6px 6px 0; font-size: 15px; color: #1a5c2d; line-height: 1.8; font-weight: 600;">
+    大懒汉："做到了。"
+  </blockquote>
+
+  <p style="font-size: 16px; color: #2b5b84; line-height: 2; margin: 24px 0; text-align: center; font-weight: 700;">文字从嘴巴出发，经过麦克风、语音识别、悬浮输入框、剪贴板，<br>最终抵达 Qoder AI 聊天框。全程自动，一气呵成。</p>
+
+  <!-- 突破点3 -->
+  <section style="margin: 20px 0; padding: 14px 20px; background: #f0f6ff; border-radius: 8px; border: 1px solid #b8d4f0; text-align: center;">
+    <p style="font-size: 12px; color: #3a7bd5; font-weight: 600; letter-spacing: 2px; margin: 0 0 4px;">&#9733; 突破点 #3</p>
+    <p style="font-size: 15px; color: #1a3a5c; font-weight: 600; margin: 0;">Cmd+M 键盘快捷键 &mdash; 解决焦点争夺，完成最后一公里</p>
+  </section>
+</section>
+
+<!-- ========== 尾声 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;">尾声：v1.0.0 &mdash; 终极形态</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">v0.6.2 验证了完整管线，但有一个遗憾：必须用 Cmd+M 停止，不能点按钮。对于一个"嫌按钮太小"才开始这整个项目的人来说，这多少有点讽刺 &mdash; 按钮够大了，但停止的时候不能按它。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">解决方案只需要一行命令：<code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">quickchat.toggle</code> 把焦点还给 quick chat 输入框。等 400 毫秒让焦点稳定，再执行 selectAll+copy，文字就到手了。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 8px;">v1.0.0 同时做了完整的产品化：</p>
+
+  <section style="margin: 12px 0 16px; padding: 14px 18px; background: #f5f8fc; border-radius: 8px; border: 1px solid #d6e4f0; font-size: 14px; color: #333; line-height: 2.2;">
+    &#10003;&ensp;按钮可以停止了 &mdash; 录音时变成红色停止图标，点击即停<br>
+    &#10003;&ensp;Cmd+M 快捷键保留 &mdash; 两种停止方式并存<br>
+    &#10003;&ensp;调试面板移除 &mdash; 干干净净，只剩一个大按钮<br>
+    &#10003;&ensp;配置项 &mdash; chatMode、autoSend、newChat，全部可在设置中调整<br>
+    &#10003;&ensp;状态栏反馈 &mdash; 发送成功后在底部显示识别到的文字
+  </section>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin: 16px 0;">大懒汉测试了一下，说了几个字：</p>
+
+  <blockquote style="margin: 16px 0; padding: 14px 20px; background: #fffef5; border-left: 4px solid #f0c040; border-radius: 0 6px 6px 0; font-size: 15px; color: #5a4a00; line-height: 1.8;">
+    "成功发送到 AI 聊天框了。"
+  </blockquote>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 6px;">然后又说了三个字：</p>
+
+  <blockquote style="margin: 16px 0; padding: 14px 20px; background: #f0fff4; border-left: 4px solid #27ae60; border-radius: 0 6px 6px 0; font-size: 15px; color: #1a5c2d; line-height: 1.8; font-weight: 600;">
+    "你太棒了。"
+  </blockquote>
+</section>
+
+<!-- ========== 最终方案流程图 ========== -->
+<section style="margin: 40px 0 0;">
+  <h2 style="font-size: 18px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 20px;">最终方案：一张图</h2>
+
+  <section style="margin: 16px 0; padding: 20px 24px; background: #f9fafb; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; font-size: 14px; line-height: 2.4; color: #333;">
+    <span style="font-weight: 600;">用户点击麦克风</span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span>quickVoiceChat 弹出悬浮语音框</span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span>用户说话，文字出现在悬浮框</span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span>用户点击按钮 或 按 Cmd+M</span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span>stopListening &rarr; selectAll &rarr; copy &rarr; 读剪贴板</span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span style="font-weight: 600; color: #27ae60;">aichat.sendText({ content: 语音文字, isSend: true })</span><br>
+    <span style="color: #3a7bd5;">&darr;</span><br>
+    <span style="font-weight: 600;">文字出现在 Qoder AI 聊天框，自动发送</span>
+  </section>
+</section>
+
+<!-- ========== 分割线 ========== -->
+<section style="margin: 50px 0 30px; text-align: center;">
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+  <span style="display: inline-block; width: 6px; height: 6px; background: #3a7bd5; border-radius: 50%; margin: 0 8px; vertical-align: middle;"></span>
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+</section>
+
+<!-- ========== 复盘 ========== -->
+<section style="margin: 0 0 0;">
+  <h2 style="font-size: 20px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 24px;">复盘：一颗芝麻的启示</h2>
+
+  <!-- 关于阻碍 -->
+  <h3 style="font-size: 16px; font-weight: 700; color: #1a3a5c; margin: 28px 0 16px; padding-left: 12px; border-left: 3px solid #d4690e;">关于真正的阻碍</h3>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">回头看，整个项目绕了 15+ 个版本的弯路，真正的阻碍只有<strong style="color: #1a3a5c;">一个</strong>：</p>
+
+  <blockquote style="margin: 16px 0; padding: 14px 20px; background: #f0f6ff; border-left: 4px solid #3a7bd5; border-radius: 0 6px 6px 0; font-size: 15px; color: #1a3a5c; line-height: 1.8;">
+    Qoder 存在两套完全独立的聊天系统，语音命令和 AI 聊天之间没有内置桥梁。
+  </blockquote>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">所有的弯路 &mdash; 命令返回 undefined、文字进了错误的聊天、clipboard 复制了日志 &mdash; 全部源自这一个根因。但它藏得太深了，表面看起来就是"不工作"，没有任何错误提示引导你往这个方向想。</p>
+
+  <!-- 三个突破点 -->
+  <h3 style="font-size: 16px; font-weight: 700; color: #1a3a5c; margin: 28px 0 16px; padding-left: 12px; border-left: 3px solid #d4690e;">关于三个突破点</h3>
+
+  <table style="width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 14px;">
+    <tr>
+      <th style="text-align: left; padding: 10px 14px; background: #f5f8fc; border: 1px solid #d6e4f0; color: #2b5b84; font-weight: 600;">突破</th>
+      <th style="text-align: left; padding: 10px 14px; background: #f5f8fc; border: 1px solid #d6e4f0; color: #2b5b84; font-weight: 600;">版本</th>
+      <th style="text-align: left; padding: 10px 14px; background: #f5f8fc; border: 1px solid #d6e4f0; color: #2b5b84; font-weight: 600;">意义</th>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">quickVoiceChat 文字出现</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">v0.4.4</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">证明语音识别可用</td>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">aichat.sendText 对象参数</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">v0.5.4</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">打通到 AI 聊天的通道</td>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">Cmd+M 键盘快捷键</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">v0.6.2</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0;">解决焦点争夺，完成最后一公里</td>
+    </tr>
+  </table>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">三个突破，分别解决了"输入"、"输出"、"连接"三个问题。缺任何一个，管线都跑不通。</p>
+
+  <!-- 关于逆向 -->
+  <h3 style="font-size: 16px; font-weight: 700; color: #1a3a5c; margin: 28px 0 16px; padding-left: 12px; border-left: 3px solid #d4690e;">关于逆向工程</h3>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">这个项目最有价值的一个动作，是去翻 Qoder 应用程序包的源码。当 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">aichat.sendText</code> 传字符串静默失败时，没有报错、没有文档、没有类型提示 &mdash; 常规的调试手段全部失效。唯一的办法就是去读源码。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">在 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">workbench.desktop.main.js</code> 这个压缩过的巨型文件里搜索关键字，像在垃圾堆里翻金戒指。但翻到了 &mdash; 参数解构代码清清楚楚地写着 <code style="background: #e8eef5; padding: 2px 6px; border-radius: 3px; font-size: 13px;">{isNewChat, content, isSend, chatMode}</code>。</p>
+
+  <p style="font-size: 16px; color: #2b5b84; line-height: 2; margin: 24px 0; text-align: center; font-weight: 600;">当 API 静默失败且无文档时，<br>逆向宿主应用的打包源码是最有效的手段。</p>
+
+  <!-- 关于焦点 -->
+  <h3 style="font-size: 16px; font-weight: 700; color: #1a3a5c; margin: 28px 0 16px; padding-left: 12px; border-left: 3px solid #d4690e;">关于焦点</h3>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">焦点（focus）是 GUI 编程中最隐蔽的状态之一。它不像变量值可以打印，不像网络请求可以抓包 &mdash; 焦点在哪个元素上，大多数时候你看不见也感知不到。但它决定了键盘事件的去向、selectAll 的作用范围、copy 的内容来源。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">解决方案是"不碰焦点" &mdash; 用键盘快捷键代替鼠标点击，焦点岿然不动。</p>
+
+  <p style="font-size: 16px; color: #2b5b84; line-height: 2; margin: 24px 0; text-align: center; font-weight: 600;">后端码农可能永远不会遇到焦点问题。<br>但做客户端的第二天，它就给你上了一课。</p>
+
+  <!-- 排查方法论 -->
+  <h3 style="font-size: 16px; font-weight: 700; color: #1a3a5c; margin: 28px 0 16px; padding-left: 12px; border-left: 3px solid #d4690e;">排查方法论</h3>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 8px;">这段旅程沉淀了一套面对"无文档、无报错、静默失败"场景的排查方法论：</p>
+
+  <section style="margin: 12px 0 16px; padding: 14px 18px; background: #f5f8fc; border-radius: 8px; border: 1px solid #d6e4f0; font-size: 14px; color: #333; line-height: 2.2;">
+    <strong style="color: #d4690e;">1.</strong> <strong>枚举可用能力</strong> &mdash; 不猜测，直接列出所有相关命令<br>
+    <strong style="color: #d4690e;">2.</strong> <strong>逐个隔离验证</strong> &mdash; 每个版本只改一个变量，确认因果关系<br>
+    <strong style="color: #d4690e;">3.</strong> <strong>安全诊断优先</strong> &mdash; 崩溃后先做只读诊断，不执行任何操作<br>
+    <strong style="color: #d4690e;">4.</strong> <strong>逆向源码</strong> &mdash; 当 API 行为与预期不符且无文档时，直接读源码<br>
+    <strong style="color: #d4690e;">5.</strong> <strong>关注隐式状态</strong> &mdash; 焦点、上下文、执行时序这些看不见的东西，往往是 bug 的藏身处
+  </section>
+</section>
+
+<!-- ========== 分割线 ========== -->
+<section style="margin: 40px 0; text-align: center;">
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+  <span style="display: inline-block; width: 6px; height: 6px; background: #3a7bd5; border-radius: 50%; margin: 0 8px; vertical-align: middle;"></span>
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+</section>
+
+<!-- ========== 与第一集的呼应 ========== -->
+<section style="margin: 0 0 0;">
+  <h2 style="font-size: 20px; font-weight: 700; color: #2b5b84; border-bottom: 2px solid #3a7bd5; padding-bottom: 8px; margin-bottom: 24px;">与第一集的呼应</h2>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">在<a href="https://github.com/fengyong/ai-snap" style="color: #3a7bd5; text-decoration: none; border-bottom: 1px solid #b8d4f0;">第一集</a>里，后端码农用 6 小时碎片时间做了一个 macOS 截图标注工具。他不会 Swift，但他有一个在脑子里躺了二十年的双图层架构。AI 填补了语言短板，而他提供了架构判断力。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">在第二集里，同一个后端码农想给语音按钮整大一点。10 分钟就做好了按钮，但为了让声音穿过两套独立的聊天系统、跨越焦点争夺的暗礁，Qoder 花了 15 个版本、翻了自己的源码、经历了一次严重崩溃，才把路走通。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">两个故事有一个共同的主题：</p>
+
+  <p style="font-size: 16px; color: #2b5b84; line-height: 2; margin: 24px 0; text-align: center; font-weight: 700;">真正的困难，从来不是"写代码"。<br>而是搞清楚代码该写在哪里、写什么、为什么。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">第一集的关键时刻是后端码农否掉了 AI 的方案，教给它一个更好的架构。第二集的关键时刻是 Qoder 翻了自己的源码，发现那个静默失败的 API 需要对象参数而非字符串。</p>
+
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">两次逆向工程。两次在"无文档、无报错"的黑暗中找到出路。</p>
+
+  <!-- 对比表 -->
+  <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;">
+    <tr>
+      <th style="text-align: left; padding: 10px 14px; background: #f5f8fc; border: 1px solid #d6e4f0; color: #2b5b84; font-weight: 600;"></th>
+      <th style="text-align: center; padding: 10px 14px; background: #f5f8fc; border: 1px solid #d6e4f0; color: #2b5b84; font-weight: 600;">第一集：AISnap</th>
+      <th style="text-align: center; padding: 10px 14px; background: #f5f8fc; border: 1px solid #d6e4f0; color: #2b5b84; font-weight: 600;">第二集：语音按钮</th>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; font-weight: 600;">技术栈</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">Swift + AppKit</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">TypeScript + VSCode API</td>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; font-weight: 600;">代码量</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">3164 行</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">不到 200 行</td>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; font-weight: 600;">核心难点</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">架构设计</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">黑箱调试</td>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; font-weight: 600;">逆向工程</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">翻命令 ID</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">翻命令 ID + 参数签名</td>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; font-weight: 600;">崩溃次数</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">0</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">1（严重）</td>
+    </tr>
+    <tr>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; font-weight: 600;">人类写的代码</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">0 行</td>
+      <td style="padding: 10px 14px; border: 1px solid #d6e4f0; text-align: center;">0 行</td>
+    </tr>
+  </table>
+</section>
+
+<!-- ========== 分割线 ========== -->
+<section style="margin: 40px 0; text-align: center;">
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+  <span style="display: inline-block; width: 6px; height: 6px; background: #3a7bd5; border-radius: 50%; margin: 0 8px; vertical-align: middle;"></span>
+  <span style="display: inline-block; width: 40px; height: 2px; background: #d6e4f0; margin: 0 8px;"></span>
+</section>
+
+<!-- ========== 结语 ========== -->
+<section style="margin: 0 0 20px;">
+  <p style="font-size: 15px; color: #333; line-height: 2; margin-bottom: 16px;">一个后端码农，一个 AI，一个下午。从一颗"该死的芝麻"出发，途经崩溃、迷宫、逆向工程、焦点争夺，最终做出了一个一键语音直达 AI 聊天的产品。</p>
+
+  <section style="margin: 24px 0; padding: 20px; background: linear-gradient(135deg, #2b5b84 0%, #3a7bd5 100%); border-radius: 8px; text-align: center;">
+    <p style="font-size: 18px; color: #fff; line-height: 1.6; margin: 0; font-weight: 700;">15 个版本。3 个突破点。1 次崩溃。0 行文档可参考。</p>
+    <p style="font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.6; margin: 8px 0 0;">故事讲完了。按钮很大。声音到了对岸。</p>
+  </section>
+</section>
+
+<!-- ========== 尾注 ========== -->
+<section style="margin: 30px 0 20px; padding: 20px; background: #f9fafb; border-radius: 8px; border: 1px dashed #ccc;">
+  <p style="font-size: 14px; color: #888; line-height: 2; margin-bottom: 8px; font-style: italic;">本文由 Qoder 根据对话记录整理撰写。大懒汉全程的核心贡献是：不断地说话、不断地给截图、不断地说"做到了"或"没做到"。至于逆向 Qoder 源码这件事 &mdash; 是的，Qoder 翻了自己的源码来修自己的插件。这大概是 AI 时代最荒诞也最务实的一幕。</p>
+
+  <p style="font-size: 14px; color: #888; line-height: 2; margin-bottom: 4px; font-style: italic;">"自省，我们的说法"，Qoder 如是说。</p>
+
+  <p style="font-size: 13px; color: #bbb; margin: 16px 0 0; text-align: center;">Qoder 历险记 &middot; 第二集 &middot; 完</p>
+</section>
+
+</body>
+</html>
